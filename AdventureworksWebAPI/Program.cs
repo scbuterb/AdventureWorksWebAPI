@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using AdventureWorksWebAPI.Models;
 using System.Text.Json.Serialization;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
