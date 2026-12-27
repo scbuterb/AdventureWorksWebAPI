@@ -38,6 +38,65 @@ namespace AdventureWorksWebAPI.Controllers
             return product == null ? NotFound() : Ok(product);
         }
 
+        [HttpGet]
+        [Description("GetProductDetails")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Product))]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetProductDetails(int productId)
+        {
+            var product = _context.Products
+                .AsNoTracking()
+                .Include(p => p.ProductProductPhotos)
+                .ThenInclude(productPhoto => productPhoto.ProductPhoto)
+                .FirstOrDefault(p => p.ProductId == productId);
+
+            return product == null ? NotFound() : Ok(product);
+        }
+
+        [HttpGet]
+        [Description("GetProductSizeVariants")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ProductVariantOption>))]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetProductSizeVariants(int productId)
+        {
+            var product = _context.Products
+                .AsNoTracking()
+                .Where(p => p.ProductId == productId)
+                .Select(p => new { p.ProductId, p.ProductModelId })
+                .FirstOrDefault();
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            if (!product.ProductModelId.HasValue)
+            {
+                return Ok(new List<ProductVariantOption>());
+            }
+
+            var variants = _context.Products
+                .AsNoTracking()
+                .Where(p => p.ProductModelId == product.ProductModelId
+                    && p.ListPrice > 0
+                    && p.Size != null
+                    && p.Size != "")
+                .OrderBy(p => p.Size)
+                .ThenBy(p => p.Color)
+                .ThenBy(p => p.ProductId)
+                .Select(p => new ProductVariantOption
+                {
+                    ProductId = p.ProductId,
+                    Size = p.Size,
+                    SizeUnitMeasureCode = p.SizeUnitMeasureCode,
+                    Color = p.Color,
+                    ListPrice = p.ListPrice
+                })
+                .ToList();
+
+            return Ok(variants);
+        }
+
         /// <summary>
         ///comment This is a comment.
         /// </summary>

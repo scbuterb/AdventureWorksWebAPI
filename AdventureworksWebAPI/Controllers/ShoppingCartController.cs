@@ -33,15 +33,15 @@ namespace AdventureWorksWebAPI.Controllers
         }
 
         [HttpPost]
-       [Route("")]
-        public IActionResult CreateShoppingCartItem(string? shoppingCartID, int productID, int? quantity)
+        [Route("")]
+        public async Task<IActionResult> CreateShoppingCartItem(string? shoppingCartID, int productID, int? quantity)
         {
             try
             {
                 string cartId = string.Empty;
                 if (string.IsNullOrWhiteSpace(shoppingCartID))
                 {
-                    cartId = CreateNewShoppingCart();
+                    cartId = await CreateNewShoppingCartAsync();
                 }
                 else
                 {
@@ -58,8 +58,8 @@ namespace AdventureWorksWebAPI.Controllers
                     ProductId = productID
                 };
 
-                _context.ShoppingCartItems.Add(_item);
-                _context.SaveChangesAsync();
+                await _context.ShoppingCartItems.AddAsync(_item);
+                await _context.SaveChangesAsync();
 
                 return Ok(cartId);
 
@@ -70,25 +70,18 @@ namespace AdventureWorksWebAPI.Controllers
             }
         }
        
-        private string CreateNewShoppingCart()
+        private async Task<string> CreateNewShoppingCartAsync()
         {
-            try
+            var newShoppingCartID = Guid.NewGuid().ToString();
+            await _context.ShoppingCarts.AddAsync(new ShoppingCart()
             {
-                var newShoppingCartID = Guid.NewGuid().ToString();
-                _context.ShoppingCarts.AddAsync(new ShoppingCart()
-                {
-                    ShoppingCartId = newShoppingCartID,
-                    DateCreated = DateTime.Now
-                });
+                ShoppingCartId = newShoppingCartID,
+                DateCreated = DateTime.Now
+            });
 
-                _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
-                return newShoppingCartID;
-            }
-            catch (Exception ex)
-            {
-                return null!;
-            }
+            return newShoppingCartID;
         }
     }
 }
