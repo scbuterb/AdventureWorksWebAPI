@@ -1,1 +1,9 @@
-﻿
+﻿@baseUrl = http://localhost:5007
+@shoppingCartId = replace-with-an-existing-cart-id
+@shoppingCartItemId = 1
+
+### Remove an item from the specified shopping cart
+DELETE {{baseUrl}}/api/ShoppingCart/RemoveShoppingCartItem?shoppingCartItemID={{shoppingCartItemId}}&shoppingCartID={{shoppingCartId}}
+
+### A cart item that does not exist should return 404
+DELETE {{baseUrl}}/api/ShoppingCart/RemoveShoppingCartItem?shoppingCartItemID=2147483647&shoppingCartID={{shoppingCartId}}

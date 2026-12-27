@@ -69,6 +69,32 @@ namespace AdventureWorksWebAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpDelete]
+        [Description("Remove a shopping cart item from the specified cart.")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RemoveShoppingCartItem(
+            int shoppingCartItemID,
+            string shoppingCartID,
+            CancellationToken cancellationToken)
+        {
+            ShoppingCartItem? item = await _context.ShoppingCartItems
+                .SingleOrDefaultAsync(
+                    shoppingCartItem => shoppingCartItem.ShoppingCartItemId == shoppingCartItemID
+                        && shoppingCartItem.ShoppingCartId == shoppingCartID,
+                    cancellationToken);
+
+            if (item is null)
+            {
+                return NotFound();
+            }
+
+            _context.ShoppingCartItems.Remove(item);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
+        }
        
         private async Task<string> CreateNewShoppingCartAsync()
         {
